@@ -10,6 +10,13 @@
  *   RESEND_FROM           → expéditeur vérifié, ex. "Maison Paliquey <contact@maisonpaliquey.fr>"
  *   RESEND_TO             → destinataire interne, ex. "contact@maisonpaliquey.fr"
  *
+ * Variables optionnelles (anti-spam) :
+ *   TURNSTILE_SECRET_KEY  → clé secrète Cloudflare Turnstile. À activer EN MÊME
+ *                           TEMPS que data-turnstile-sitekey sur le formulaire
+ *                           de contact.html.
+ *   ALLOWED_ORIGINS       → origines supplémentaires autorisées, séparées par
+ *                           des virgules (le domaine principal est déjà inclus)
+ *
  * Runtime : Node.js (Vercel Serverless Function standard)
  * Dépendance : aucune (fetch natif Node 18+)
  */
@@ -37,6 +44,121 @@ function rateLimit(ip) {
   return entry.count <= RATE_LIMIT_MAX;
 }
 
+// ─── Anti-spam (ajout 29/10/2026 — campagne « Nicolas Hocquet ») ───────────
+// Les bots postent des messages rédigés par IA avec un lien vers une page
+// piégée personnalisée (ex. monpartage.online/fr/loc/maisonpaliquey) et des
+// adresses jetables (@prodmail.online). Stratégie :
+//   • rejet silencieux (200 OK, rien n'est envoyé) pour le spam certain ;
+//   • quarantaine pour le douteux : email tagué « [À vérifier] », liens
+//     désactivés, PAS de prospect Supabase ni de notif Slack ;
+//   • normal sinon.
+// Le bot reçoit toujours 200 OK : il ne sait pas qu'il est filtré.
+
+// Domaines d'email jetables / observés en spam. Ajouter ici au besoin.
+const BLOCKED_EMAIL_DOMAINS = [
+  "prodmail.online",
+  "mailinator.com", "yopmail.com", "yopmail.fr", "guerrillamail.com",
+  "10minutemail.com", "tempmail.com", "temp-mail.org", "trashmail.com",
+  "sharklasers.com", "getnada.com", "dispostable.com", "maildrop.cc",
+];
+
+// Domaines observés dans les liens piégés — rejet direct s'ils apparaissent.
+const BLOCKED_LINK_DOMAINS = ["monpartage.online", "mondocs.my.id"];
+
+const ALLOWED_ORIGINS = [
+  "https://www.maisonpaliquey.fr",
+  "https://maisonpaliquey.fr",
+  ...(process.env.ALLOWED_ORIGINS || "").split(",").map((s) => s.trim()).filter(Boolean),
+];
+
+const MIN_FILL_MS = 3_000;               // un humain met plus de 3 s à remplir
+const MAX_FORM_AGE_MS = 24 * 3600_000;   // page ouverte depuis plus de 24 h
+
+// Lien : http(s)://…, www.…, ou « domaine.tld/chemin »
+const URL_RE = /\bhttps?:\/\/\S+|\bwww\.\S+|\b[a-z0-9][a-z0-9-]*(?:\.[a-z0-9-]+)+\/\S*/gi;
+
+function isAllowedOrigin(origin) {
+  if (!origin) return false;
+  if (ALLOWED_ORIGINS.includes(origin)) return true;
+  try {
+    const u = new URL(origin);
+    return u.protocol === "https:" && u.hostname.endsWith(".vercel.app"); // previews Vercel
+  } catch { return false; }
+}
+
+function emailDomain(email) {
+  return String(email || "").split("@").pop().toLowerCase().trim();
+}
+
+function textFields(data) {
+  return [data.prenom, data.nom, data.entreprise, data.beneficiaire_locataire, data.message]
+    .filter(Boolean).join("\n");
+}
+
+// Désactive les liens pour qu'ils ne soient plus cliquables dans l'email
+function defang(str) {
+  return String(str || "").replace(URL_RE, (m) =>
+    m.replace(/^http/i, "hxxp").replace(/\./g, "[.]"));
+}
+
+async function verifyTurnstile(token, ip) {
+  const secret = process.env.TURNSTILE_SECRET_KEY;
+  if (!secret) return "off";
+  if (!token) return "missing";
+  try {
+    const r = await fetch("https://challenges.cloudflare.com/turnstile/v0/siteverify", {
+      method: "POST",
+      headers: { "Content-Type": "application/x-www-form-urlencoded" },
+      body: new URLSearchParams({ secret, response: String(token), remoteip: ip }),
+    });
+    const j = await r.json();
+    return j.success ? "ok" : "invalid";
+  } catch (e) {
+    console.warn("[anti-spam] Turnstile injoignable:", e);
+    return "error"; // on ne bloque pas un vrai client si Cloudflare est en panne
+  }
+}
+
+/**
+ * Renvoie { verdict: "drop" | "quarantine" | "ok", reasons: [...] }
+ */
+async function assessSpam({ body, data, origin, ip }) {
+  const reasons = [];
+  let score = 0;
+  const text = textFields(data);
+  const lowerText = text.toLowerCase();
+
+  // Rejets immédiats
+  if (BLOCKED_EMAIL_DOMAINS.includes(emailDomain(data.email))) {
+    return { verdict: "drop", reasons: [`email jetable (${emailDomain(data.email)})`] };
+  }
+  const badLink = BLOCKED_LINK_DOMAINS.find((d) => lowerText.includes(d));
+  if (badLink) return { verdict: "drop", reasons: [`lien blacklisté (${badLink})`] };
+
+  const ts = Number(body._ts);
+  if (ts && Date.now() - ts < MIN_FILL_MS) {
+    return { verdict: "drop", reasons: ["formulaire rempli en moins de 3 s"] };
+  }
+
+  const turnstile = await verifyTurnstile(body["cf-turnstile-response"], ip);
+  if (turnstile === "invalid") return { verdict: "drop", reasons: ["captcha invalide"] };
+
+  // Signaux cumulés
+  const urls = text.match(URL_RE) || [];
+  if (urls.length) { score += 2; reasons.push(`${urls.length} lien(s) dans le message`); }
+  if (!ts) { score += 1; reasons.push("formulaire envoyé sans passer par la page"); }
+  else if (Date.now() - ts > MAX_FORM_AGE_MS) { score += 1; reasons.push("page ouverte depuis plus de 24 h"); }
+  if (!isAllowedOrigin(origin)) { score += 1; reasons.push(`origine inconnue (${origin || "absente"})`); }
+  if (data.type_client === "professionnel" && !data.entreprise) {
+    score += 1; reasons.push("professionnel sans nom d'établissement");
+  }
+  if (turnstile === "missing") { score += 1; reasons.push("captcha absent"); }
+
+  if (score >= 3) return { verdict: "drop", reasons };
+  if (score >= 1) return { verdict: "quarantine", reasons };
+  return { verdict: "ok", reasons };
+}
+
 function escapeHtml(str) {
   if (!str) return "";
   return String(str)
@@ -53,7 +175,7 @@ function clientTypeLabel(type_client) {
   return "Particulier";
 }
 
-function buildEmailHtml(data) {
+function buildEmailHtml(data, spamReasons = null) {
   const rows = [
     ["Nom",              `${data.prenom || ""} ${data.nom || ""}`.trim() || "—"],
     ["Email",            data.email || "—"],
@@ -80,6 +202,7 @@ function buildEmailHtml(data) {
       <h1 style="font-family:Georgia,serif; font-weight:300; font-size:26px; margin:0;">Maison Paliquey — Demande ${clientTypeLabel(data.type_client).toLowerCase()}</h1>
     </div>
     <div style="padding:28px;">
+      ${spamReasons ? `<div style="margin:0 0 20px; padding:14px 18px; background:#FEF3C7; border:1px solid #F59E0B; border-radius:8px; font-size:13px; line-height:1.5; color:#78350F;"><strong>⚠ Message suspect — à vérifier avant de répondre.</strong><br>Ne cliquez sur aucun lien. Les liens ont été désactivés et ce contact n'a pas été ajouté à la prospection.<br>Motifs : ${escapeHtml(spamReasons.join(" · "))}</div>` : ""}
       <table style="width:100%; border-collapse:collapse; font-size:14px;">${rowsHtml}</table>
       <h2 style="font-family:Georgia,serif; font-weight:400; font-size:18px; margin:24px 0 10px; color:#1B2A4A;">Message</h2>
       <div style="padding:16px 18px; background:#F4EFE8; border-left:3px solid #C4A882; border-radius:8px; white-space:pre-wrap; font-size:14px; line-height:1.6;">${escapeHtml(data.message || "")}</div>
@@ -91,8 +214,10 @@ function buildEmailHtml(data) {
 }
 
 export default async function handler(req, res) {
-  // CORS basique (utile si le front est servi sur un domaine différent)
-  res.setHeader("Access-Control-Allow-Origin", "*");
+  // CORS : uniquement le site lui-même (et les previews Vercel)
+  const origin = (req.headers.origin || "").toString();
+  if (isAllowedOrigin(origin)) res.setHeader("Access-Control-Allow-Origin", origin);
+  res.setHeader("Vary", "Origin");
   res.setHeader("Access-Control-Allow-Methods", "POST, OPTIONS");
   res.setHeader("Access-Control-Allow-Headers", "Content-Type");
 
@@ -124,6 +249,20 @@ export default async function handler(req, res) {
       return res.status(400).json({ error: "Email invalide." });
     }
 
+    // Filtre anti-spam
+    const spam = await assessSpam({ body, data, origin, ip });
+    if (spam.verdict === "drop") {
+      console.warn("[anti-spam] rejeté:", spam.reasons.join(" · "), "| domaine:", emailDomain(data.email));
+      return res.status(200).json({ ok: true }); // silencieux
+    }
+    const quarantine = spam.verdict === "quarantine";
+    if (quarantine) {
+      console.warn("[anti-spam] quarantaine:", spam.reasons.join(" · "), "| domaine:", emailDomain(data.email));
+      for (const k of ["prenom", "nom", "entreprise", "beneficiaire_locataire", "message"]) {
+        if (data[k]) data[k] = defang(data[k]);
+      }
+    }
+
     // Config Resend
     const apiKey = process.env.RESEND_API_KEY;
     const from = process.env.RESEND_FROM || "Maison Paliquey <contact@maisonpaliquey.fr>";
@@ -137,7 +276,7 @@ export default async function handler(req, res) {
     const subjectTag = data.type_client === "professionnel"
       ? "Pro"
       : (data.type_client === "proprietaire" ? "Propriétaire" : "Particulier");
-    const subject = `[${subjectTag}] Demande de ${data.service || "contact"} — ${data.prenom} ${data.nom || ""}`.trim();
+    const subject = `${quarantine ? "[À vérifier] " : ""}[${subjectTag}] Demande de ${data.service || "contact"} — ${data.prenom} ${data.nom || ""}`.trim();
     const resendRes = await fetch("https://api.resend.com/emails", {
       method: "POST",
       headers: {
@@ -149,7 +288,7 @@ export default async function handler(req, res) {
         to: [to],
         reply_to: data.email,
         subject,
-        html: buildEmailHtml(data),
+        html: buildEmailHtml(data, quarantine ? spam.reasons : null),
       }),
     });
 
@@ -165,6 +304,9 @@ export default async function handler(req, res) {
     // une prospect_action initiale type "email".
     // L'échec de cette étape ne doit pas bloquer la réponse au visiteur
     // (l'email Resend, lui, a déjà été envoyé avec succès).
+    // Message en quarantaine : pas de prospect ni de notif Slack
+    if (quarantine) return res.status(200).json({ ok: true });
+
     try {
       const supaUrl = process.env.SUPABASE_URL;
       const supaKey = process.env.SUPABASE_SERVICE_ROLE_KEY;

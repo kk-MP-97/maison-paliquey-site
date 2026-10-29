@@ -103,6 +103,32 @@
   // 4. Formulaires — soumission AJAX vers /api/* (réservation & contact)
   // ---------------------------------------------------------------------
   document.querySelectorAll("form[data-endpoint]").forEach(function (form) {
+    // Anti-spam : horodatage d'affichage du formulaire (un humain met > 3 s)
+    var tsInput = document.createElement("input");
+    tsInput.type = "hidden";
+    tsInput.name = "_ts";
+    tsInput.value = String(Date.now());
+    form.appendChild(tsInput);
+
+    // Anti-spam optionnel : Cloudflare Turnstile, activé seulement si la
+    // clé publique est renseignée dans data-turnstile-sitekey
+    var siteKey = form.getAttribute("data-turnstile-sitekey");
+    if (siteKey) {
+      var widget = document.createElement("div");
+      widget.className = "cf-turnstile";
+      widget.setAttribute("data-sitekey", siteKey);
+      widget.setAttribute("data-language", "fr");
+      widget.style.margin = "0 0 1rem";
+      var submit = form.querySelector('[type="submit"]');
+      form.insertBefore(widget, submit);
+      if (!document.querySelector('script[src*="challenges.cloudflare.com/turnstile"]')) {
+        var s = document.createElement("script");
+        s.src = "https://challenges.cloudflare.com/turnstile/v0/api.js";
+        s.async = true; s.defer = true;
+        document.head.appendChild(s);
+      }
+    }
+
     form.addEventListener("submit", async function (e) {
       e.preventDefault();
       var endpoint = form.getAttribute("data-endpoint");
@@ -135,6 +161,10 @@
           feedback.textContent = "Merci ! Votre demande a bien été envoyée. Nous vous répondons sous 24 h ouvrées.";
         }
         form.reset();
+        tsInput.value = String(Date.now());
+        if (window.turnstile && form.querySelector(".cf-turnstile")) {
+          try { window.turnstile.reset(form.querySelector(".cf-turnstile")); } catch (_) {}
+        }
       } catch (err) {
         if (feedback) {
           feedback.setAttribute("data-state", "error");
