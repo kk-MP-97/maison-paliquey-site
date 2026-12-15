@@ -13,26 +13,36 @@
   var drawer = document.querySelector(".mobile-drawer");
 
   if (toggle && drawer) {
+    // Accessibilité 2026-12-15 : drawer fermé = inert + aria-hidden (liens non tabulables),
+    // focus sur le premier lien à l'ouverture, retour au burger à la fermeture.
+    var setOpen = function (open, restoreFocus) {
+      toggle.setAttribute("aria-expanded", String(open));
+      toggle.setAttribute("aria-label", open ? "Fermer le menu" : "Ouvrir le menu");
+      drawer.setAttribute("data-open", String(open));
+      drawer.setAttribute("aria-hidden", String(!open));
+      if (open) { drawer.removeAttribute("inert"); } else { drawer.setAttribute("inert", ""); }
+      document.body.style.overflow = open ? "hidden" : "";
+      if (open) {
+        var first = drawer.querySelector("a");
+        if (first) setTimeout(function () { first.focus(); }, 50);
+      } else if (restoreFocus) {
+        toggle.focus();
+      }
+    };
+
     toggle.addEventListener("click", function () {
-      var isOpen = toggle.getAttribute("aria-expanded") === "true";
-      toggle.setAttribute("aria-expanded", String(!isOpen));
-      drawer.setAttribute("data-open", String(!isOpen));
-      document.body.style.overflow = isOpen ? "" : "hidden";
+      setOpen(toggle.getAttribute("aria-expanded") !== "true", true);
     });
 
     // Fermer le drawer quand on clique sur un lien
     drawer.querySelectorAll("a").forEach(function (a) {
-      a.addEventListener("click", function () {
-        toggle.setAttribute("aria-expanded", "false");
-        drawer.setAttribute("data-open", "false");
-        document.body.style.overflow = "";
-      });
+      a.addEventListener("click", function () { setOpen(false, false); });
     });
 
     // Fermer avec Escape
     document.addEventListener("keydown", function (e) {
       if (e.key === "Escape" && drawer.getAttribute("data-open") === "true") {
-        toggle.click();
+        setOpen(false, true);
       }
     });
   }

@@ -9,10 +9,11 @@
   --mp-navy:    #1B2A4A;
   --mp-navy-2:  #243657;
   --mp-sand:    #C4A882;
+  --mp-sand-text: #85683A; /* sable foncé pour texte sur fond clair (AA) */
   --mp-sand-2:  #d4b894;
   --mp-ivory:   #F4EFE8;
   --mp-white:   #FDFAF6;
-  --mp-gray:    #6B7280;
+  --mp-gray:    #5B6270;
   --mp-gray-dark: #374151;
   --mp-light:   #E5DDD3;
   --mp-green:   #2D6A4F;
@@ -32,9 +33,9 @@
   --sp-3xl: 6rem;
 
   /* Bordures */
-  --radius-sm: 6px;
-  --radius-md: 12px;
-  --radius-lg: 20px;
+  --radius-sm: 4px;
+  --radius-md: 8px;
+  --radius-lg: 16px;
   --radius-pill: 999px;
 
   /* Ombres */
@@ -75,7 +76,7 @@ button { font: inherit; cursor: pointer; }
 input, select, textarea { font: inherit; font-size: 16px; }
 
 :focus-visible {
-  outline: 2px solid var(--mp-sand);
+  outline: 2px solid var(--mp-navy);
   outline-offset: 3px;
   border-radius: 2px;
 }
@@ -781,15 +782,16 @@ em { font-style: italic; color: var(--mp-sand); }
   font-size: 16px;
   color: var(--mp-navy);
   background: var(--mp-white);
-  border: 1px solid var(--mp-light);
+  border: 1px solid #8A8374;
   border-radius: var(--radius-md);
   transition: border-color var(--transition), box-shadow var(--transition);
   min-height: 48px;
 }
 .form-control:focus {
-  outline: none;
-  border-color: var(--mp-sand);
-  box-shadow: 0 0 0 3px rgba(196,168,130,0.18);
+  outline: 2px solid var(--mp-navy);
+  outline-offset: 1px;
+  border-color: var(--mp-navy);
+  box-shadow: 0 0 0 3px rgba(27,42,74,0.12);
 }
 textarea.form-control { min-height: 120px; resize: vertical; }
 select.form-control { appearance: none; background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'><path d='M1 1l5 5 5-5' stroke='%236B7280' stroke-width='1.5' fill='none' stroke-linecap='round'/></svg>"); background-repeat: no-repeat; background-position: right 1rem center; padding-right: 2.5rem; }
@@ -873,7 +875,7 @@ select.form-control { appearance: none; background-image: url("data:image/svg+xm
   content: "";
   position: absolute;
   inset: 0;
-  background: radial-gradient(ellipse at 80% 50%, rgba(196,168,130,0.18), transparent 60%);
+  background: radial-gradient(ellipse at 80% 50%, rgba(27,42,74,0.12), transparent 60%);
 }
 .pro-strip-inner {
   position: relative;
@@ -1041,7 +1043,7 @@ select.form-control { appearance: none; background-image: url("data:image/svg+xm
   border-bottom: 1px solid var(--mp-light);
   padding: 0.75rem 0;
   position: sticky;
-  top: 64px;
+  top: var(--header-h, 74px);
   z-index: 50;
   backdrop-filter: saturate(180%) blur(12px);
   -webkit-backdrop-filter: saturate(180%) blur(12px);
@@ -1276,7 +1278,7 @@ select.form-control { appearance: none; background-image: url("data:image/svg+xm
   min-width: 60px;
   text-align: right;
 }
-.simu-line-total.is-empty { color: var(--mp-gray); font-weight: 400; opacity: 0.4; }
+.simu-line-total.is-empty { color: var(--mp-gray); font-weight: 400; opacity: 0.7; }
 
 /* ── Simulateur : récap (accordéon) ──────────────────────── */
 .simu-recap-toggle {
@@ -1656,7 +1658,7 @@ select.form-control { appearance: none; background-image: url("data:image/svg+xm
 .simu-duree-custom-input input:focus {
   outline: none;
   border-color: var(--mp-sand);
-  box-shadow: 0 0 0 3px rgba(196,168,130,0.18);
+  box-shadow: 0 0 0 3px rgba(27,42,74,0.12);
 }
 .simu-duree-eco {
   color: var(--mp-green);
@@ -1812,7 +1814,7 @@ select.form-control { appearance: none; background-image: url("data:image/svg+xm
   color: var(--mp-navy);
   padding: 0.35rem 0.85rem;
   border-radius: var(--radius-pill);
-  font-size: 0.72rem;
+  font-size: 0.8rem;
   font-weight: 600;
   letter-spacing: 0.06em;
   text-transform: uppercase;
@@ -2018,7 +2020,7 @@ select.form-control { appearance: none; background-image: url("data:image/svg+xm
 .kit-gamme .unite {
   display: block;
   font-family: var(--font-body);
-  font-size: 0.7rem;
+  font-size: 0.78rem;
   color: var(--mp-gray);
   font-weight: 400;
   margin-top: 2px;
@@ -2087,10 +2089,12 @@ select.form-control { appearance: none; background-image: url("data:image/svg+xm
 .piece-search input:focus {
   outline: none;
   border-color: var(--mp-sand);
-  box-shadow: 0 0 0 3px rgba(196,168,130,0.18);
+  box-shadow: 0 0 0 3px rgba(27,42,74,0.12);
 }
 .piece-search::before {
-  content: "🔍";
+  content: "";
+  width: 18px; height: 18px;
+  background: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%231B2A4A' stroke-width='1.5' stroke-linecap='round'><circle cx='11' cy='11' r='7'/><path d='M21 21l-4.35-4.35'/></svg>") center/contain no-repeat;
   position: absolute;
   left: 1rem;
   top: 50%;
@@ -2322,7 +2326,7 @@ select.form-control { appearance: none; background-image: url("data:image/svg+xm
   }
 }
 
-/* ═══ BANDEAU INFO (réutilisable — actuellement : horaires sept 2026) — début ═══ */
+/* ═══ BANDEAU INFO (réutilisable — actuellement : horaires) — début ═══ */
 .cap-notice {
   background: var(--mp-navy);
   color: var(--mp-ivory);
@@ -2355,3 +2359,97 @@ select.form-control { appearance: none; background-image: url("data:image/svg+xm
 @media (prefers-reduced-motion: reduce) { .cap-notice-dot { animation: none; } }
 
 /* ═══ BANDEAU INFO — fin ═══ */
+
+
+/* =========================================================================
+   CORRECTIFS DESIGN 2026-12-15 — revue design (contraste, mobile, a11y)
+   ========================================================================= */
+:root { --header-h: 74px; }
+
+/* Lien d'évitement */
+.skip-link {
+  position: absolute; left: 1rem; top: -100px; z-index: 200;
+  background: var(--mp-navy); color: var(--mp-white);
+  padding: 0.75rem 1.25rem; border-radius: var(--radius-md); font-weight: 500;
+}
+.skip-link:focus { top: 1rem; }
+
+/* Texte sable sur fond clair → sable foncé (WCAG AA 4,5:1) */
+.eyebrow, em, .form-label .req, .kit-compo h4, .kit-gamme--devis .label,
+.simu-duree-promo, .simu-duree-promo--we, .simu-gamme--luxe .g-label,
+.simu-gamme--luxe.is-active .g-label, .site-nav a[aria-current="page"],
+.link-arrow:hover, .btn-ghost:hover, .faq-question::after, .piece-cat summary::after,
+.simu-article-info .prix-devis, .simu-articles.is-luxe .simu-line-total--devis,
+.simu-recap-toggle summary::after, .section-intro .eyebrow, .simulator-card .eyebrow,
+.trust-icon, .forfait-compo li::before, .mp-icon--accent {
+  color: var(--mp-sand-text);
+}
+/* Le sable clair reste sur fonds marine (6,3:1) */
+:is(.hero, .pro-strip, .site-footer, .section-navy, .simu-total-bar) :is(.eyebrow, em, .hero-eyebrow, a:hover, h4),
+.hero h1 em, .hero-eyebrow, .footer-col h4 {
+  color: var(--mp-sand);
+}
+
+/* Focus visible sur fonds marine */
+:is(.hero, .pro-strip, .site-footer, .section-navy, .simu-total-bar, .cap-notice) :focus-visible { outline-color: var(--mp-sand); }
+
+/* Header mobile : téléphone */
+.header-phone {
+  display: inline-flex; align-items: center; justify-content: center;
+  width: 44px; height: 44px; border-radius: 50%;
+  color: var(--mp-navy); border: 1px solid var(--mp-light);
+}
+.header-phone:hover { background: var(--mp-ivory); }
+@media (min-width: 900px) { .header-phone { display: none; } }
+
+/* Drawer fermé : réellement masqué */
+.mobile-drawer { visibility: hidden; transition: transform var(--transition-slow), visibility 0s linear 0.4s; }
+.mobile-drawer[data-open="true"] { visibility: visible; transition: transform var(--transition-slow), visibility 0s; }
+
+/* Icônes SVG (charte : trait 1,5 px) */
+.trust-icon svg, .service-icon svg { width: 22px; height: 22px; display: block; }
+.service-icon svg { width: 26px; height: 26px; }
+
+/* Pro-strip : CTA devis + lien clients */
+.pro-strip-ctas { display: flex; flex-direction: column; gap: 0.75rem; align-items: stretch; }
+.pro-strip-login { color: var(--mp-white); font-size: 0.95rem; text-align: center; text-decoration: underline; text-underline-offset: 3px; }
+.pro-strip-login:hover { color: var(--mp-sand); }
+.btn-on-navy { color: var(--mp-white); border-color: rgba(253,250,246,0.3); }
+
+/* Prix : chiffres alignés et tabulaires */
+.forfait-prix .montant, .kit-gamme .prix, .piece-list .prix, .pricing-row,
+.simu-total .montant, .simu-line-total, .simu-article-info .prix {
+  font-variant-numeric: lining-nums tabular-nums;
+}
+
+/* Cards forfaits : sous-titre */
+.forfait-sub { display: block; font-size: 0.85rem; color: var(--mp-gray); font-family: var(--font-body); font-weight: 400; margin-top: 0.25rem; }
+
+/* Accordéon tarifs : compteur */
+.piece-cat summary { gap: 0.75rem; }
+.piece-cat-count { margin-left: auto; font-size: 0.8rem; color: var(--mp-gray); white-space: nowrap; }
+
+/* Quick-nav : indice de défilement */
+@media (max-width: 899px) {
+  .tarifs-quicknav-inner {
+    -webkit-mask-image: linear-gradient(90deg, #000 85%, transparent);
+            mask-image: linear-gradient(90deg, #000 85%, transparent);
+  }
+}
+
+/* Simulateur : cibles tactiles 44 px sur mobile */
+@media (max-width: 600px) {
+  .simu-stepper button { width: 44px; height: 44px; }
+}
+
+/* Hero : image adaptée à l'écran */
+@media (max-width: 800px) {
+  .hero { background:
+    linear-gradient(180deg, rgba(27,42,74,0.78), rgba(27,42,74,0.92)),
+    url('../img/photos/hero-bassin-cabanes-800.webp') center/cover no-repeat; }
+}
+@media (min-width: 801px) and (max-width: 1280px) {
+  .hero { background:
+    linear-gradient(180deg, rgba(27,42,74,0.78), rgba(27,42,74,0.92)),
+    url('../img/photos/hero-bassin-cabanes-1200.webp') center/cover no-repeat; }
+}

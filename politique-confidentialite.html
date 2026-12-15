@@ -14,24 +14,25 @@
   <meta property="og:locale" content="fr_FR" />
   <meta property="og:url" content="https://www.maisonpaliquey.fr/politique-confidentialite" />
 
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,600;1,300;1,400&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="assets/css/site.css?v=1.1.0" />
-  <script src="assets/js/site.js?v=1.0.4" defer></script>
+  <link rel="preload" href="assets/fonts/CormorantGaramond.woff2" as="font" type="font/woff2" crossorigin />
+  <link rel="preload" href="assets/fonts/DMSans.woff2" as="font" type="font/woff2" crossorigin />
+  <link rel="stylesheet" href="assets/css/fonts.css?v=1.2.0" />
+  <link rel="stylesheet" href="assets/css/site.css?v=1.2.0" />
+  <script src="assets/js/site.js?v=1.0.18" defer></script>
   
 </head>
 <body>
+  <a class="skip-link" href="#main">Aller au contenu</a>
 
 
-  <!-- ═══ HORAIRES SEPTEMBRE 2026 — BANDEAU — début ═══ -->
+  <!-- ═══ HORAIRES — BANDEAU — début ═══ -->
   <div class="cap-notice" role="status">
     <div class="container cap-notice-inner">
       <span class="cap-notice-dot" aria-hidden="true"></span>
-      <p><strong>À partir du 1er septembre</strong> — nouveaux horaires&nbsp;: du mardi au samedi, 10h&nbsp;–&nbsp;12h et 13h&nbsp;–&nbsp;18h. <a href="/contact">Nous écrire&nbsp;→</a></p>
+      <p><strong>Nos horaires</strong> — du mardi au samedi, 10h&nbsp;–&nbsp;12h et 13h&nbsp;–&nbsp;18h. <a href="/contact">Nous écrire&nbsp;→</a></p>
     </div>
   </div>
-  <!-- ═══ HORAIRES SEPTEMBRE 2026 — BANDEAU — fin ═══ -->
+  <!-- ═══ HORAIRES — BANDEAU — fin ═══ -->
 
   <header class="site-header">
     <div class="container header-inner">
@@ -42,20 +43,20 @@
       <nav class="site-nav" aria-label="Navigation principale"><ul>
         <li><a href="/services">Services</a></li>
         <li><a href="/tarifs">Tarifs</a></li>
-        <li><a href="/commander">Réserver mon linge</a></li>
         <li><a href="/a-propos">Notre maison</a></li>
         <li><a href="/contact">Contact</a></li>
       </ul></nav>
       <div class="header-cta">
         <a href="https://pro.maisonpaliquey.fr" class="btn btn-outline btn-sm">Espace Pro</a>
         <a href="/commander" class="btn btn-primary btn-sm">Réserver mon linge</a>
-        <button class="mobile-toggle" aria-expanded="false" aria-label="Ouvrir le menu"><span></span></button>
+        <a href="tel:+33556609076" class="header-phone" aria-label="Appeler Maison Paliquey au 05 56 60 90 76"><svg class="ico" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.8 19.8 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.12 4.18 2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.13.96.36 1.9.7 2.81a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.91.34 1.85.57 2.81.7A2 2 0 0 1 22 16.92z"/></svg></a>
+        <button class="mobile-toggle" aria-controls="mobile-drawer" aria-expanded="false" aria-label="Ouvrir le menu"><span></span></button>
       </div>
     </div>
   </header>
   
-  <main>
-<div class="mobile-drawer" data-open="false" aria-hidden="true">
+  <main id="main">
+<div class="mobile-drawer" id="mobile-drawer" data-open="false" aria-hidden="true" inert>
     <nav aria-label="Navigation mobile"><ul>
       <li><a href="/">Accueil</a></li>
       <li><a href="/services">Services</a></li>

@@ -206,7 +206,7 @@
 
   // ─── Chargement des données ──────────────────────────────
   function loadTarifs() {
-    return fetch("assets/data/tarifs.json?v=1.0.16", { cache: "no-cache" })
+    return fetch("assets/data/tarifs.json?v=1.0.17", { cache: "no-cache" })
       .then(function (r) {
         if (!r.ok) throw new Error("HTTP " + r.status);
         return r.json();

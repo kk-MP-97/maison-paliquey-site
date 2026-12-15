@@ -89,7 +89,7 @@ function renderForfaits() {
 
       // Note + composition
       const note = t.composition && t.composition.note
-        ? `<p class="forfait-note">${escapeHtml(t.composition.note)}.</p>\n          `
+        ? `<p class="forfait-note">${escapeHtml(t.composition.note.replace(/\.+$/, ''))}.</p>\n          `
         : '';
 
       // Composition affichée
@@ -141,7 +141,7 @@ function renderForfaits() {
       }
 
       return `        <article class="${cardClass}">
-${badge}          <h3>${escapeHtml(title)}<br><span style="font-size: 0.85rem; color: var(--mp-gray); font-family: var(--font-body); font-weight: 400;">${escapeHtml(subtitle)}</span></h3>
+${badge}          <h3>${escapeHtml(title)}<span class="forfait-sub">${escapeHtml(subtitle)}</span></h3>
           ${note}${compoHtml}${econoHtml}${prixHtml}
         </article>`;
     })
@@ -208,7 +208,7 @@ ${compoLis}
 // Bloc PIECE (accordéon À la pièce)
 // ─────────────────────────────────────────────────────────────────────
 function renderAccordion() {
-  // Définition des 6 sous-catégories à afficher avec leur titre + sous-titre
+  // Définition des 7 sous-catégories à afficher avec leur titre + sous-titre
   const sections = [
     {
       id: 'piece-blanchisserie-literie',
@@ -233,6 +233,12 @@ function renderAccordion() {
       title: 'Rideaux, voilages & tapis',
       subtitle: 'Tarification au m²',
       filter: (t) => t.categorie === 'blanchisserie_linge_maison' && t.sous_categorie === 'rideaux',
+    },
+    {
+      id: 'piece-blanchisserie-ameublement',
+      title: 'Coussins & housses',
+      subtitle: 'Housse ou coussin entier · mousse : housse seule',
+      filter: (t) => t.categorie === 'blanchisserie_linge_maison' && t.sous_categorie === 'ameublement',
     },
     {
       id: 'piece-pressing',
@@ -265,7 +271,7 @@ function renderAccordion() {
       .map((t) => (t.id === 'drap_de_bain' ? fusionne : t));
   }
 
-  return sections.map((section) => {
+  return sections.map((section, idx) => {
     let items = data.tarifs
       .filter(section.filter)
       .sort((a, b) => a.ordre - b.ordre);
@@ -298,12 +304,13 @@ function renderAccordion() {
       return `            <li><span class="nom">${escapeHtml(nom)}</span><span class="prix">${prixContent}</span></li>`;
     }).join('\n');
 
-    return `        <details class="piece-cat" id="${section.id}">
+    return `        <details class="piece-cat" id="${section.id}"${idx === 0 ? ' open' : ''}>
           <summary>
             <span class="piece-cat-title">
               <strong>${escapeHtml(section.title)}</strong>
               <span>${escapeHtml(section.subtitle)}</span>
             </span>
+            <span class="piece-cat-count">${items.length} article${items.length > 1 ? 's' : ''}</span>
           </summary>
           <ul class="piece-list">
 ${lis}

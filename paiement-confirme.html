@@ -6,11 +6,11 @@
   <title>Confirmation de paiement — Maison Paliquey</title>
   <meta name="robots" content="noindex, nofollow" />
   <meta name="theme-color" content="#1B2A4A" />
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,600;1,300;1,400&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="assets/css/site.css?v=1.1.0" />
-  <script src="assets/js/site.js?v=1.0.16" defer></script>
+  <link rel="preload" href="assets/fonts/CormorantGaramond.woff2" as="font" type="font/woff2" crossorigin />
+  <link rel="preload" href="assets/fonts/DMSans.woff2" as="font" type="font/woff2" crossorigin />
+  <link rel="stylesheet" href="assets/css/fonts.css?v=1.2.0" />
+  <link rel="stylesheet" href="assets/css/site.css?v=1.2.0" />
+  <script src="assets/js/site.js?v=1.0.18" defer></script>
   <style>
     .confirm-card{max-width:560px;margin:0 auto;border:1px solid #E5DDD3;border-radius:20px;background:#fff;box-shadow:0 2px 16px rgba(27,42,74,.08);overflow:hidden;text-align:center}
     .confirm-card__top{padding:2.2rem 2rem 1rem}
@@ -29,15 +29,16 @@
   </style>
 </head>
 <body>
+  <a class="skip-link" href="#main">Aller au contenu</a>
 
-  <!-- ═══ HORAIRES SEPTEMBRE 2026 — BANDEAU — début ═══ -->
+  <!-- ═══ HORAIRES — BANDEAU — début ═══ -->
   <div class="cap-notice" role="status">
     <div class="container cap-notice-inner">
       <span class="cap-notice-dot" aria-hidden="true"></span>
-      <p><strong>À partir du 1er septembre</strong> — nouveaux horaires&nbsp;: du mardi au samedi, 10h&nbsp;–&nbsp;12h et 13h&nbsp;–&nbsp;18h. <a href="/contact">Nous écrire&nbsp;→</a></p>
+      <p><strong>Nos horaires</strong> — du mardi au samedi, 10h&nbsp;–&nbsp;12h et 13h&nbsp;–&nbsp;18h. <a href="/contact">Nous écrire&nbsp;→</a></p>
     </div>
   </div>
-  <!-- ═══ HORAIRES SEPTEMBRE 2026 — BANDEAU — fin ═══ -->
+  <!-- ═══ HORAIRES — BANDEAU — fin ═══ -->
 
   <header class="site-header">
     <div class="container header-inner">
@@ -48,7 +49,7 @@
     </div>
   </header>
 
-  <main class="section">
+  <main id="main" class="section">
     <div class="container">
       <div class="confirm-card" data-confirm>
         <div class="confirm-card__top">

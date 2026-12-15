@@ -144,24 +144,25 @@
   }
   </script>
 
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,600;1,300;1,400&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="assets/css/site.css?v=1.1.0" />
-  <script src="assets/js/site.js?v=1.0.16" defer></script>
+  <link rel="preload" href="assets/fonts/CormorantGaramond.woff2" as="font" type="font/woff2" crossorigin />
+  <link rel="preload" href="assets/fonts/DMSans.woff2" as="font" type="font/woff2" crossorigin />
+  <link rel="stylesheet" href="assets/css/fonts.css?v=1.2.0" />
+  <link rel="stylesheet" href="assets/css/site.css?v=1.2.0" />
+  <script src="assets/js/site.js?v=1.0.18" defer></script>
   <script src="assets/js/tarifs.js?v=1.0.19" defer></script>
 </head>
 <body>
+  <a class="skip-link" href="#main">Aller au contenu</a>
 
 
-  <!-- ═══ HORAIRES SEPTEMBRE 2026 — BANDEAU — début ═══ -->
+  <!-- ═══ HORAIRES — BANDEAU — début ═══ -->
   <div class="cap-notice" role="status">
     <div class="container cap-notice-inner">
       <span class="cap-notice-dot" aria-hidden="true"></span>
-      <p><strong>À partir du 1er septembre</strong> — nouveaux horaires&nbsp;: du mardi au samedi, 10h&nbsp;–&nbsp;12h et 13h&nbsp;–&nbsp;18h. <a href="/contact">Nous écrire&nbsp;→</a></p>
+      <p><strong>Nos horaires</strong> — du mardi au samedi, 10h&nbsp;–&nbsp;12h et 13h&nbsp;–&nbsp;18h. <a href="/contact">Nous écrire&nbsp;→</a></p>
     </div>
   </div>
-  <!-- ═══ HORAIRES SEPTEMBRE 2026 — BANDEAU — fin ═══ -->
+  <!-- ═══ HORAIRES — BANDEAU — fin ═══ -->
 
   <!-- ─────────────────────────────────────────────────────────────────
        Sprite SVG · Icônes Maison Paliquey
@@ -370,20 +371,20 @@
       <nav class="site-nav" aria-label="Navigation principale"><ul>
         <li><a href="/services">Services</a></li>
         <li><a href="/tarifs">Tarifs</a></li>
-        <li><a href="/commander">Réserver mon linge</a></li>
         <li><a href="/a-propos">Notre maison</a></li>
         <li><a href="/contact">Contact</a></li>
       </ul></nav>
       <div class="header-cta">
         <a href="https://pro.maisonpaliquey.fr" class="btn btn-outline btn-sm">Espace Pro</a>
         <a href="/commander" class="btn btn-primary btn-sm">Réserver mon linge</a>
-        <button class="mobile-toggle" aria-expanded="false" aria-label="Ouvrir le menu"><span></span></button>
+        <a href="tel:+33556609076" class="header-phone" aria-label="Appeler Maison Paliquey au 05 56 60 90 76"><svg class="ico" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.8 19.8 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.12 4.18 2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.13.96.36 1.9.7 2.81a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.91.34 1.85.57 2.81.7A2 2 0 0 1 22 16.92z"/></svg></a>
+        <button class="mobile-toggle" aria-controls="mobile-drawer" aria-expanded="false" aria-label="Ouvrir le menu"><span></span></button>
       </div>
     </div>
   </header>
 
-  <main>
-  <div class="mobile-drawer" data-open="false" aria-hidden="true">
+  <main id="main">
+  <div class="mobile-drawer" id="mobile-drawer" data-open="false" aria-hidden="true" inert>
     <nav aria-label="Navigation mobile"><ul>
       <li><a href="/">Accueil</a></li>
       <li><a href="/services">Services</a></li>
@@ -434,26 +435,26 @@
         <h2>Calculez le prix de votre <em>commande</em>.</h2>
         <p class="lede">Sélectionnez vos articles, ajustez les quantités, et obtenez votre estimation immédiatement. Comparez automatiquement « à la pièce » avec le forfait équivalent.</p>
 
-        <div class="simu-toggle" role="tablist" aria-label="Choisir le mode">
-          <button type="button" role="tab" data-mode="b2c" aria-pressed="true"><svg class="mp-icon"><use href="#mp-person"/></svg>Particulier</button>
-          <button type="button" role="tab" data-mode="b2b" aria-pressed="false"><svg class="mp-icon"><use href="#mp-building"/></svg>Professionnel</button>
+        <div class="simu-toggle" role="group" aria-label="Choisir le mode">
+          <button type="button" data-mode="b2c" aria-pressed="true"><svg class="mp-icon"><use href="#mp-person"/></svg>Particulier</button>
+          <button type="button" data-mode="b2b" aria-pressed="false"><svg class="mp-icon"><use href="#mp-building"/></svg>Professionnel</button>
         </div>
 
         <!-- ─── Mode B2C ─────────────────────────────────────── -->
         <div class="simu-mode" data-mode="b2c">
 
-          <div class="simu-tabs" role="tablist" aria-label="Catégories d'articles">
-            <button type="button" role="tab" data-cat="location" aria-pressed="true"><svg class="mp-icon"><use href="#mp-suitcase"/></svg>Location</button>
-            <button type="button" role="tab" data-cat="forfait" aria-pressed="false"><svg class="mp-icon"><use href="#mp-package"/></svg>Lavage</button>
-            <button type="button" role="tab" data-cat="pressing" aria-pressed="false"><svg class="mp-icon"><use href="#mp-hanger"/></svg>Pressing</button>
-            <button type="button" role="tab" data-cat="literie" aria-pressed="false"><svg class="mp-icon"><use href="#mp-bed"/></svg>Literie</button>
-            <button type="button" role="tab" data-cat="bain" aria-pressed="false"><svg class="mp-icon"><use href="#mp-droplet"/></svg>Bain</button>
-            <button type="button" role="tab" data-cat="table" aria-pressed="false"><svg class="mp-icon"><use href="#mp-fork-knife"/></svg>Table</button>
-            <button type="button" role="tab" data-cat="rideaux" aria-pressed="false"><svg class="mp-icon"><use href="#mp-curtain"/></svg>Rideaux</button>
+          <div class="simu-tabs" role="group" aria-label="Catégories d'articles">
+            <button type="button" data-cat="location" aria-pressed="true"><svg class="mp-icon"><use href="#mp-suitcase"/></svg>Location</button>
+            <button type="button" data-cat="forfait" aria-pressed="false"><svg class="mp-icon"><use href="#mp-package"/></svg>Lavage</button>
+            <button type="button" data-cat="pressing" aria-pressed="false"><svg class="mp-icon"><use href="#mp-hanger"/></svg>Pressing</button>
+            <button type="button" data-cat="literie" aria-pressed="false"><svg class="mp-icon"><use href="#mp-bed"/></svg>Literie</button>
+            <button type="button" data-cat="bain" aria-pressed="false"><svg class="mp-icon"><use href="#mp-droplet"/></svg>Bain</button>
+            <button type="button" data-cat="table" aria-pressed="false"><svg class="mp-icon"><use href="#mp-fork-knife"/></svg>Table</button>
+            <button type="button" data-cat="rideaux" aria-pressed="false"><svg class="mp-icon"><use href="#mp-curtain"/></svg>Rideaux</button>
           </div>
 
           <div class="simu-panel" id="simu-panel">
-            <p class="simu-loading">Chargement des tarifs…</p>
+            <p class="simu-loading">Chargement des tarifs…</p><noscript><p class="simu-empty">Le simulateur demande JavaScript. Les forfaits et la grille à la pièce sont plus bas.</p></noscript>
           </div>
 
           <details class="simu-recap-toggle">
@@ -499,10 +500,10 @@
             </div>
           </div>
 
-          <div class="simu-tabs" role="tablist" aria-label="Type d'activité">
-            <button type="button" role="tab" data-cat-pro="hebergement" aria-pressed="true"><svg class="mp-icon"><use href="#mp-house"/></svg>Hébergement saisonnier</button>
-            <button type="button" role="tab" data-cat-pro="hotellerie" aria-pressed="false"><svg class="mp-icon"><use href="#mp-hotel"/></svg>Hôtellerie & B&B</button>
-            <button type="button" role="tab" data-cat-pro="restauration" aria-pressed="false"><svg class="mp-icon"><use href="#mp-fork-knife"/></svg>Restauration & Spa</button>
+          <div class="simu-tabs" role="group" aria-label="Type d'activité">
+            <button type="button" data-cat-pro="hebergement" aria-pressed="true"><svg class="mp-icon"><use href="#mp-house"/></svg>Hébergement saisonnier</button>
+            <button type="button" data-cat-pro="hotellerie" aria-pressed="false"><svg class="mp-icon"><use href="#mp-hotel"/></svg>Hôtellerie & B&B</button>
+            <button type="button" data-cat-pro="restauration" aria-pressed="false"><svg class="mp-icon"><use href="#mp-fork-knife"/></svg>Restauration & Spa</button>
           </div>
 
           <div class="simu-panel" id="simu-panel-pro">
@@ -568,7 +569,7 @@
       <!-- TARIFS:FORFAITS:START -->
 
         <article class="forfait-card reveal">
-          <h3>Forfait Lit 90 coton<br><span style="font-size: 0.85rem; color: var(--mp-gray); font-family: var(--font-body); font-weight: 400;">— 1 personne · blanchi</span></h3>
+          <h3>Forfait Lit 90 coton<span class="forfait-sub">— 1 personne · blanchi</span></h3>
           <p class="forfait-note">Tout en coton, traitement « blanc » (anti-taches, finition pressing).</p>
           <ul class="forfait-compo">
             <li>Drap-housse ou drap plat (1 pers) <span class="qty">×1</span></li>
@@ -585,7 +586,7 @@
         </article>
 
         <article class="forfait-card reveal">
-          <h3>Forfait Lit 90 lin<br><span style="font-size: 0.85rem; color: var(--mp-gray); font-family: var(--font-body); font-weight: 400;">— 1 personne · drap plat en lin</span></h3>
+          <h3>Forfait Lit 90 lin<span class="forfait-sub">— 1 personne · drap plat en lin</span></h3>
           <p class="forfait-note">Drap plat en lin métis · housse couette en lin · sans drap-housse.</p>
           <ul class="forfait-compo">
             <li>Drap plat lin métis <span class="qty">×1</span></li>
@@ -603,7 +604,7 @@
 
         <article class="forfait-card reveal forfait-card--featured">
           <span class="forfait-badge">Le + choisi</span>
-          <h3>Forfait Lit 140-180 coton<br><span style="font-size: 0.85rem; color: var(--mp-gray); font-family: var(--font-body); font-weight: 400;">— 2 personnes · blanchi</span></h3>
+          <h3>Forfait Lit 140-180 coton<span class="forfait-sub">— 2 personnes · blanchi</span></h3>
           <p class="forfait-note">Lit double · traitement « blanc » coton intégral.</p>
           <ul class="forfait-compo">
             <li>Drap-housse ou drap plat (double) <span class="qty">×1</span></li>
@@ -620,7 +621,7 @@
         </article>
 
         <article class="forfait-card reveal">
-          <h3>Forfait Lit 140-180 lin<br><span style="font-size: 0.85rem; color: var(--mp-gray); font-family: var(--font-body); font-weight: 400;">— 2 personnes · drap plat en lin</span></h3>
+          <h3>Forfait Lit 140-180 lin<span class="forfait-sub">— 2 personnes · drap plat en lin</span></h3>
           <p class="forfait-note">Lit double · drap plat lin métis · housse couette lin · sans drap-housse.</p>
           <ul class="forfait-compo">
             <li>Drap plat lin métis <span class="qty">×1</span></li>
@@ -628,7 +629,7 @@
             <li>Taies d&#39;oreiller <span class="qty">×2</span></li>
           </ul>
           <div class="forfait-econo">
-            À la pièce : <strong>26,50 €</strong> · <strong>Économie 5,50 €</strong>
+            À la pièce : <strong>24 €</strong> · <strong>Économie 3 €</strong>
           </div>
           <div class="forfait-prix">
             <span class="label">Forfait</span>
@@ -637,8 +638,8 @@
         </article>
 
         <article class="forfait-card reveal">
-          <h3>Machine 4/5 kg<br><span style="font-size: 0.85rem; color: var(--mp-gray); font-family: var(--font-body); font-weight: 400;">— lavée + séchée</span></h3>
-          <p class="forfait-note">Lavage + séchage tout-venant, sans repassage. Idéal vacances..</p>
+          <h3>Machine 4/5 kg<span class="forfait-sub">— lavée + séchée</span></h3>
+          <p class="forfait-note">Lavage + séchage tout-venant, sans repassage. Idéal vacances.</p>
           <ul class="forfait-compo">
             <li>Tout-venant jusqu'à 5 kg <span class="qty">~1 sac</span></li>
             <li>Lavage écologique <span class="qty">✓</span></li>
@@ -651,8 +652,8 @@
         </article>
 
         <article class="forfait-card reveal">
-          <h3>Lavage au kilo<br><span style="font-size: 0.85rem; color: var(--mp-gray); font-family: var(--font-body); font-weight: 400;">— tout-venant</span></h3>
-          <p class="forfait-note">Tout-venant lavé+séché au kilo. Sans repassage..</p>
+          <h3>Lavage au kilo<span class="forfait-sub">— tout-venant</span></h3>
+          <p class="forfait-note">Tout-venant lavé+séché au kilo. Sans repassage.</p>
           <ul class="forfait-compo">
             <li>Lavage écologique <span class="qty">✓</span></li>
             <li>Séchage <span class="qty">✓</span></li>
@@ -832,12 +833,13 @@
       <div class="piece-accordion">
       <!-- TARIFS:PIECE:START -->
 
-        <details class="piece-cat" id="piece-blanchisserie-literie">
+        <details class="piece-cat" id="piece-blanchisserie-literie" open>
           <summary>
             <span class="piece-cat-title">
               <strong>Blanchisserie · Literie</strong>
               <span>Draps, housses, couettes, oreillers, alèses</span>
             </span>
+            <span class="piece-cat-count">28 articles</span>
           </summary>
           <ul class="piece-list">
             <li><span class="nom">Drap plat / drap housse (1 pers)</span><span class="prix">5 €</span></li>
@@ -877,6 +879,7 @@
               <strong>Blanchisserie · Bain</strong>
               <span>Serviettes, draps de bain, peignoirs, foutta</span>
             </span>
+            <span class="piece-cat-count">7 articles</span>
           </summary>
           <ul class="piece-list">
             <li><span class="nom">Gant de toilette</span><span class="prix">1 €</span></li>
@@ -895,6 +898,7 @@
               <strong>Blanchisserie · Torchons</strong>
               <span>Torchons de cuisine</span>
             </span>
+            <span class="piece-cat-count">1 article</span>
           </summary>
           <ul class="piece-list">
             <li><span class="nom">Torchon</span><span class="prix">2 €</span></li>
@@ -907,6 +911,7 @@
               <strong>Rideaux, voilages &amp; tapis</strong>
               <span>Tarification au m²</span>
             </span>
+            <span class="piece-cat-count">4 articles</span>
           </summary>
           <ul class="piece-list">
             <li><span class="nom">Voilage</span><span class="prix">7,20 € <span class="unite">/ m²</span></span></li>
@@ -916,12 +921,30 @@
           </ul>
         </details>
 
+        <details class="piece-cat" id="piece-blanchisserie-ameublement">
+          <summary>
+            <span class="piece-cat-title">
+              <strong>Coussins &amp; housses</strong>
+              <span>Housse ou coussin entier · mousse : housse seule</span>
+            </span>
+            <span class="piece-cat-count">5 articles</span>
+          </summary>
+          <ul class="piece-list">
+            <li><span class="nom">Housse de coussin – petite</span><span class="prix">5 €</span></li>
+            <li><span class="nom">Housse de coussin – moyenne</span><span class="prix">7 €</span></li>
+            <li><span class="nom">Housse de coussin – grande</span><span class="prix">9 €</span></li>
+            <li><span class="nom">Petit coussin entier (fibre/plume)</span><span class="prix">12 €</span></li>
+            <li><span class="nom">Grand coussin entier (fibre/plume)</span><span class="prix">18 €</span></li>
+          </ul>
+        </details>
+
         <details class="piece-cat" id="piece-pressing">
           <summary>
             <span class="piece-cat-title">
               <strong>Pressing · Vêtements</strong>
               <span>Chemise, pantalon, costume, manteau, robe</span>
             </span>
+            <span class="piece-cat-count">12 articles</span>
           </summary>
           <ul class="piece-list">
             <li><span class="nom">Chemise lavée + repassée</span><span class="prix">8 €</span></li>
@@ -934,6 +957,8 @@
             <li><span class="nom">Manteau long</span><span class="prix">22 €</span></li>
             <li><span class="nom">Costume 2 pièces</span><span class="prix">22 €</span></li>
             <li><span class="nom">Cravate</span><span class="prix">7,20 €</span></li>
+            <li><span class="nom">Jupe courte</span><span class="prix">6 €</span></li>
+            <li><span class="nom">Jupe longue</span><span class="prix">9 €</span></li>
           </ul>
         </details>
 
@@ -943,6 +968,7 @@
               <strong>Location à la pièce</strong>
               <span>Pour compléter un kit ou louer ponctuellement · prix gamme Confort</span>
             </span>
+            <span class="piece-cat-count">10 articles</span>
           </summary>
           <ul class="piece-list">
             <li><span class="nom">Drap-housse 1 pers (location)</span><span class="prix">8 €</span></li>
@@ -951,9 +977,9 @@
             <li><span class="nom">Drap plat 2 pers (location)</span><span class="prix">10,50 €</span></li>
             <li><span class="nom">Housse de couette 1 pers (location)</span><span class="prix">13 €</span></li>
             <li><span class="nom">Housse de couette 2 pers (location)</span><span class="prix">16 €</span></li>
-            <li><span class="nom">Taie d&#39;oreiller (location)</span><span class="prix">3,50 €</span></li>
             <li><span class="nom">Serviette de bain (location)</span><span class="prix">4 €</span></li>
             <li><span class="nom">Drap de bain XL (location)</span><span class="prix">6 €</span></li>
+            <li><span class="nom">Taie d’oreiller (location)</span><span class="prix">3,50 €</span></li>
             <li><span class="nom">Tapis de bain (location)</span><span class="prix">4 €</span></li>
           </ul>
         </details>
@@ -1010,9 +1036,9 @@
         <h2>Volumes réguliers,<br>tarifs <em>préférentiels</em>.</h2>
         <p>Hôtels, restaurants, conciergeries, résidences, locations saisonnières : nous établissons un devis sur-mesure adapté à votre volume hebdomadaire, votre saisonnalité et vos modalités de remise.</p>
       </div>
-      <div style="display: flex; flex-direction: column; gap: 0.75rem; align-items: stretch;">
+      <div class="pro-strip-ctas">
         <a href="#simulateur" class="btn btn-sand btn-lg">Simuler mon volume</a>
-        <a href="/contact?type=professionnel" class="btn btn-outline btn-lg" style="color: var(--mp-white); border-color: rgba(253,250,246,0.3);">Devis professionnel</a>
+        <a href="/reservation" class="btn btn-outline btn-lg btn-on-navy">Devis professionnel</a>
       </div>
     </div>
   </section>
