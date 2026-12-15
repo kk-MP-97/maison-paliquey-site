@@ -2453,3 +2453,8 @@ select.form-control { appearance: none; background-image: url("data:image/svg+xm
     linear-gradient(180deg, rgba(27,42,74,0.78), rgba(27,42,74,0.92)),
     url('../img/photos/hero-bassin-cabanes-1200.webp') center/cover no-repeat; }
 }
+
+/* Avis Google — note globale (2026-12-15) */
+.google-rating { margin-top: 0.75rem; color: var(--mp-gray); }
+.google-rating strong { color: var(--mp-navy); font-weight: 600; }
+.google-rating a { color: var(--mp-navy); text-decoration: underline; text-underline-offset: 3px; }
